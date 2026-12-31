@@ -48,6 +48,19 @@ def load_model(directory: Path, number: int, manifest_name: str = "halos_manifes
     manifest = json.loads((directory / manifest_name).read_text())
     if hashlib.sha256(manifest["config_text"].encode()).hexdigest() != manifest["config_sha256"]:
         raise ValueError(f"{directory}: config manifest checksum mismatch")
+    if "verified_npz_sha256" in manifest:
+        # Temporary cache from run_torque.py after checking every raw file.
+        cache = directory / "verified.npz"
+        if digest(cache) != manifest["verified_npz_sha256"]:
+            raise ValueError(f"{directory}: analysis cache checksum mismatch")
+        with np.load(cache, allow_pickle=False) as data:
+            energy, flux = data["energy"], data["flux"]
+            hashes = data["hashes"].astype(str).tolist()
+            if (flux.shape != (number, grid[2]) or len(hashes) != number
+                    or not np.allclose(energy, np.geomspace(*grid), rtol=1e-8)
+                    or any(stem not in data.files for stem in extra_stems)):
+                raise ValueError(f"{directory}: incomplete analysis cache")
+        return energy, flux, manifest, hashes
     energy, spectra, checksums = None, [], []
     for seed in range(number):
         marker = directory / f"complete_{seed:06d}.json"

@@ -8,6 +8,10 @@ The targets below use the 48-point grid and the manuscript search window.
 
 ## Cluster preflight for 100,000 histories per model
 
+For parallel jobs on the LNGS Torque cluster, follow the
+[Torque production guide](../../../scripts/TORQUE.md). The single-node
+runner below uses a different output layout with one directory lock.
+
 For the paper's 48-point grid and 100 Myr histories, use the profile named
 `legacy`. The two half-decade margins apply at analysis time. Keep the nine
 new ensembles separate from older builds. From the repository root, with

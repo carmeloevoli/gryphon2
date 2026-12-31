@@ -50,6 +50,16 @@ def shared_parameters(params, group):
 
 
 def population_data(directory, number):
+    cache = directory / "verified.npz"
+    if cache.exists():
+        manifest = json.loads((directory / "benchmark_manifest.json").read_text())
+        if digest(cache) != manifest.get("verified_npz_sha256"):
+            raise ValueError(f"{directory}: population cache checksum mismatch")
+        with np.load(cache, allow_pickle=False) as data:
+            rows, hashes = data["population"], data["population_hashes"].astype(str).tolist()
+        if rows.shape != (number, 5) or len(hashes) != number:
+            raise ValueError(f"{directory}: incomplete population cache")
+        return population_summary(rows, hashes)
     rows, hashes = [], []
     for seed in range(number):
         path = directory / f"population_{seed:06d}.txt"
@@ -61,14 +71,17 @@ def population_data(directory, number):
         rows.append([table[key][0] for key in
                      ("parents", "field_SN", "clustered_SN", "retained_SN", "expected_SN")])
         hashes.append(digest(path))
-    population = np.asarray(rows)
+    return population_summary(np.asarray(rows), hashes)
+
+
+def population_summary(population, hashes):
     if (not np.all(np.isfinite(population)) or np.any(population < 0) or
             not np.all(population[:, 4] == 2e6) or
             np.any(population[:, 3] > population[:, 1] + population[:, 2])):
         raise ValueError("invalid population normalization/counts")
     count = population[:, 1] + population[:, 2]
     return {"mean_explosions": float(count.mean()), "expected_explosions": 2e6,
-            "standard_error_mean_explosions": float(count.std(ddof=1)/np.sqrt(number)),
+            "standard_error_mean_explosions": float(count.std(ddof=1)/np.sqrt(len(count))),
             "mean_clustered_fraction": float(population[:, 2].sum()/count.sum()),
             "mean_retained_explosions": float(population[:, 3].mean())}, hashes
 
