@@ -8,10 +8,18 @@ import numpy as np
 
 import gryphon_plots as gp
 from feature_statistics import summarize
-from plot_halos import HALOS, load_model, survival, validate_parameters, write_table
+from plot_halos import (HALOS, load_model, survival, survival_grid,
+                        validate_parameters, write_table)
 
 
 class HaloStatisticsTests(unittest.TestCase):
+    def test_survival_grid_includes_thresholds_and_visible_samples_once(self):
+        samples = np.array([0.0, 0.0009, 0.001, 0.42, 0.16, 0.42])
+        expected = [0.001, 0.16, 0.19, 0.20, 0.35, 0.42, 0.8]
+        np.testing.assert_array_equal(survival_grid(samples, 0.8), expected)
+        np.testing.assert_array_equal(survival_grid(samples, 0.8, (0.20, 0.30)),
+                                      sorted(expected + [0.30]))
+
     def test_dedicated_configs_match_the_model(self):
         root = Path(__file__).resolve().parents[3]
         for halo in HALOS:

@@ -11,7 +11,7 @@ import numpy as np
 import gryphon_plots as gp
 from feature_statistics import SEARCH_LABEL, search_metadata, excursions, summarize
 from plot_halos import (SUMMARY_THRESHOLDS, THRESHOLDS, digest, load_model,
-                        survival, validate_parameters as validate_halo)
+                        survival, survival_grid, validate_parameters as validate_halo)
 
 GROUPS = {
     "low_rate": (("reference", "halos_H4", "halos_manifest.json", "tab:orange",
@@ -140,7 +140,7 @@ def plot(values, group, number, output):
     xmax = max(.8, 1.1*max(v.max() for pair in values.values() for v in pair))
     for name, _, _, color, label in GROUPS[group]:
         for ax, data in zip(axes, values[name]):
-            x = np.unique(np.r_[1e-3, data[data >= 1e-3], xmax, *THRESHOLDS[0], *THRESHOLDS[1]])
+            x = survival_grid(data, xmax)
             empirical, lower, upper = survival(data, x)
             ax.fill_between(x, np.maximum(lower, 1e-9), upper, step="pre",
                             color=color, alpha=.10, linewidth=0, zorder=1)

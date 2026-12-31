@@ -12,7 +12,7 @@ from scipy.special import ndtr
 import gryphon_plots as gp
 from feature_statistics import SEARCH_LABEL, search_metadata, excursions, running_indices, summarize
 from plot_halos import (SUMMARY_THRESHOLDS, THRESHOLDS, digest, load_model,
-                        survival, validate_parameters as validate_halo)
+                        survival, survival_grid, validate_parameters as validate_halo)
 
 # The H=4 reference is reused, not resimulated or selected by spectral shape.
 MODELS = {
@@ -178,7 +178,8 @@ def plot_spectra(models, number, output):
     axes[1].set_ylabel(r"Running index $\gamma_{\rm run}$")
     axes[0].legend(loc="upper left", fontsize=20)
     axes[1].text(0.04, 0.05, r"$H=4$ kpc, Xie" + "\n" + f"{number:,} realizations / model" +
-                 "\nMedian and central 90\\%", transform=axes[1].transAxes,
+                 "\nMedian and central 90" + (r"\%" if plt.rcParams["text.usetex"] else "%"),
+                 transform=axes[1].transAxes,
                  ha="left", va="bottom", fontsize=19)
     for extension in ("pdf", "png"):
         fig.savefig(output / f"gryphon_variations_spectra.{extension}", bbox_inches="tight", dpi=140)
@@ -192,7 +193,7 @@ def plot_statistics(models, number, output):
     for name, (*_, residual, slope) in models.items():
         _, label, color = MODELS[name]
         for ax, values in zip(axes, (residual, slope)):
-            x = np.unique(np.r_[1e-3, values[values >= 1e-3], xmax, *THRESHOLDS[0], *THRESHOLDS[1]])
+            x = survival_grid(values, xmax)
             empirical, lower, upper = survival(values, x)
             ax.fill_between(x, np.maximum(lower, 1e-8), upper, step="pre", color=color,
                             alpha=0.12, linewidth=0)

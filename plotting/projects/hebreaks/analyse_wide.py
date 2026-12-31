@@ -13,7 +13,7 @@ import sys
 import numpy as np
 import gryphon_plots as gp
 from feature_statistics import excursions, running_indices, summarize
-from plot_halos import THRESHOLDS, digest, load_model, survival
+from plot_halos import THRESHOLDS, digest, load_model, survival, survival_grid
 from plot_variations import continuous_index_spectrum
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -163,7 +163,7 @@ def plot_survival(values, group, window, number, output):
                            for v in values[name][window]))
     for name, label, color in GROUPS[group]:
         for ax, v in zip(axes, values[name][window]):
-            x = np.unique(np.r_[1e-3, v[v >= 1e-3], xmax, *THRESHOLDS[0], *THRESHOLDS[1]])
+            x = survival_grid(v, xmax)
             empirical, lo, hi = survival(v, x)
             ax.fill_between(x, np.maximum(lo, 1e-9), hi, step="pre", color=color, alpha=.12, linewidth=0)
             ax.step(x, empirical, where="pre", color=color, label=label)

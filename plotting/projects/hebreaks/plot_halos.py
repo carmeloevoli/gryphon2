@@ -90,6 +90,12 @@ def load_model(directory: Path, number: int, manifest_name: str = "halos_manifes
     return energy, np.stack(spectra), manifest, checksums
 
 
+def survival_grid(values: np.ndarray, xmax: float, references=()) -> np.ndarray:
+    """Include every visible order statistic and benchmark in the step plot."""
+    return np.unique(np.concatenate(([1e-3, xmax], values[values >= 1e-3],
+                                     *THRESHOLDS, references)))
+
+
 def survival(values: np.ndarray, thresholds: np.ndarray):
     values = np.asarray(values)
     counts = len(values) - np.searchsorted(np.sort(values), thresholds, side="left")
@@ -185,10 +191,7 @@ def main() -> None:
     xmax = max(0.8, 1.1 * max(float(v.max()) for _, _, a, d in plot_values for v in (a, d)))
     for halo, color, residual, slope in plot_values:
         for ax, values in zip(axes, (residual, slope)):
-            # Include every observed order statistic and benchmark threshold.
-            x = np.unique(np.r_[1e-3, values[values >= 1e-3],
-                                xmax, *THRESHOLDS[0], *THRESHOLDS[1],
-                                *REFERENCE_AMPLITUDES])
+            x = survival_grid(values, xmax, REFERENCE_AMPLITUDES)
             empirical, lower, upper = survival(values, x)
             ax.fill_between(x, np.maximum(lower, 1e-8), upper, step="pre",
                             color=color, alpha=0.12, linewidth=0)

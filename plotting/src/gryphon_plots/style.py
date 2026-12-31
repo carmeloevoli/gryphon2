@@ -22,3 +22,5 @@ def use(backend: str | None = None) -> None:
     import matplotlib.pyplot as plt
 
     plt.style.use(STYLE_FILE)
+    if os.environ.get("GRYPHON_USETEX") == "0":
+        plt.rcParams.update({"text.usetex": False, "font.serif": ["DejaVu Serif"]})

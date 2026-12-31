@@ -6,8 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "gryphon-plots"
 version = "2.0"
 description = "Shared plotting library for gryphon projects"
-requires-python = ">=3.11"
-dependencies = ["numpy", "matplotlib", "scipy"]
+requires-python = ">=3.9"
+dependencies = ["numpy", "matplotlib", "scipy", "tomli>=1.1; python_version < '3.11'"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

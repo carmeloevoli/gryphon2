@@ -7,9 +7,9 @@ are outside this campaign. No command here updates the paper.
 
 ## Build and pilot
 
-Use a C++17 compiler, GSL headers and libraries, CMake and Python 3.10+
-for production. Plotting needs Python 3.11+ with the plotting dependencies
-and can run elsewhere. Use one fresh build for the whole campaign.
+Use a C++17 compiler, GSL headers and libraries, CMake and Python 3.9+
+for production. Plotting can run elsewhere with the dependencies described
+below. Use one fresh build for the whole campaign.
 The plan records hashes of the executables, library, inputs and runners.
 Keep that checkout and build unchanged while workers are queued or running.
 
@@ -92,14 +92,20 @@ requires its own campaign directory.
 ## Analysis
 
 Use the original checkout or copy the campaign's `plan.json` and `data/`
-to a machine with the same version of Gryphon, Python 3.11+, Make and
-plotting dependencies installed (e.g. `python3 -m pip install -e ./plotting`
-in a virtual environment). Use the same command with the pilot path to
-test the analysis.
+to a machine with the same version of Gryphon, Python 3.9+ and Make.
+Install the plotting dependencies once in a virtual environment. On a
+cluster without LaTeX, use Matplotlib's built-in renderer as shown here.
+Omit `GRYPHON_USETEX=0` for the paper's usual LaTeX fonts.
 
 ```bash
-python3 scripts/run_torque.py analyse "$run"
+python3 -m venv .venv
+.venv/bin/python -m pip install ./plotting
+GRYPHON_USETEX=0 .venv/bin/python scripts/run_torque.py analyse "$run"
 ```
+
+Use the pilot path in place of `"$run"` to test the analysis. If plotting
+fails, rerun only the analysis after fixing the error. It reuses the
+existing archives.
 
 The analysis checks every planned model and seed, archive identity,
 header, grid and checksum before plotting. A temporary NumPy cache keeps
