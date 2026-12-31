@@ -1,10 +1,11 @@
 PYTHON ?= python3
 SEEDS ?= 10000
+EFFECTIVE_SEEDS ?= 1000
 export PYTHONPATH := $(CURDIR)/../../src:$(PYTHONPATH)
 
 .PHONY: all test publish figure2 publish-figure2 snapshot publish-snapshot figure5 publish-figure5 halos publish-halos variations publish-variations low-rate publish-low-rate
 .PHONY: results population-results publish-results publish-population
-.PHONY: effective-sources publish-effective-sources
+.PHONY: effective-sources publish-effective-sources local-arms publish-local-arms
 all: results
 
 results: halos variations population-results
@@ -17,7 +18,14 @@ figure2:
 	$(PYTHON) plot_escape.py
 	$(PYTHON) plot_spirals.py
 
-# Only the two Figure 2 panels are copied; association results are untouched.
+# The optional 100 Myr comparison is generated separately from the top row.
+local-arms:
+	$(PYTHON) plot_local_arms.py
+
+publish-local-arms: local-arms
+	$(PYTHON) -c "import gryphon_plots as gp; gp.publish(pattern='gryphon_local_arms.pdf')"
+
+# Only the two top panels of Figure 2 are copied.
 publish-figure2: figure2
 	$(PYTHON) -c "import gryphon_plots as gp; gp.publish(pattern='gryphon_escape.pdf'); gp.publish(pattern='gryphon_spirals.pdf')"
 
@@ -62,7 +70,7 @@ publish-population: publish-low-rate publish
 publish-results: publish-halos publish-variations publish-population
 
 effective-sources:
-	$(PYTHON) plot_effective_sources.py
+	$(PYTHON) plot_effective_sources.py --seeds $(EFFECTIVE_SEEDS)
 
 publish-effective-sources: effective-sources
 	$(PYTHON) -c "import shutil; import gryphon_plots as gp; gp.publish(pattern='gryphon_effective_sources.pdf'); p=gp.project(); d=p.paper.parent/'modelstats'; d.mkdir(exist_ok=True); shutil.copy2(p.figures/'effective_sources_summary.json', d)"

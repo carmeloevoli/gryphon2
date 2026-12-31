@@ -18,6 +18,10 @@ normalization as the reference model. It is used by `inspectEvents` and
 `inspectPropagation`, not by the association-ensemble runner. Reproduction
 commands are in [the plotting documentation](../../plotting/projects/hebreaks/README.md).
 
+For the lower panels of Figure 2, `local_arms_H4.ini` pairs with `halos_H4.ini`.
+The optional `XieReidLocal` geometry uses the Local Arm, its spur and three
+neighboring maser tracks. See the [data source and reproduction steps](../../data/reid2019_local.md).
+
 The separate `snapshot_independent.ini` and `snapshot_clustered.ini` configs
 provide the matched 10 Myr association maps in the model section. They are
 also consumed by `inspectEvents`, not the ensemble runner; reproduction
@@ -104,8 +108,13 @@ Set `GRYPHON_RUNS` to the absolute path of `runs/hebreaks_associations_uncut`
 to plot the new ensemble; `GRYPHON_PAPER` changes the publish
 destination. Publishing copies only the association figure and statistics.
 The figure follows gryphon.mplstyle, uses large panels, and has no grid.
-The residual is max|J/J_PL-1| in 10--100 TeV, fitting unweighted log J over
-1 TeV--1 PeV. Running slopes use five centred bins and exclude two edge bins.
+For the manuscript's 10,000-history ensembles, the power-law fit uses all
+48 energies from 1 TeV to 1 PeV with equal log-space weights. Search the
+central two decades for max|J/J_PL-1| and the range of the running index.
+The 32 centers span 3.24 to 308.58 TeV. Use the original five-bin windows
+including neighboring bins in each half-decade margin. Legacy plots for
+the uncut pilot sample retain their explicitly labeled 10 to 100 TeV range.
+
 Exact pointwise 95% binomial intervals accompany the survival curves; these are
 not simultaneous confidence bands. Zero counts have a separate one-sided 95%
 upper limit in association_summary.json. No significance for a data-model fit

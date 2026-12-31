@@ -5,6 +5,25 @@ import unittest
 import numpy as np
 
 from figure2_common import escape_time_myr, galactocentric_xy, horizon_kpc
+from plot_local_arms import distance_to_arm, load_tracks, map_xy
+
+
+class LocalArmsTests(unittest.TestCase):
+    def test_tabulated_segments_and_coordinates(self):
+        tracks = load_tracks()
+        labels, counts = np.unique(tracks["arm"], return_counts=True)
+        self.assertEqual(dict(zip(labels, counts)),
+                         {"Perseus": 272, "Local": 143, "Carina": 34,
+                          "Sagittarius": 53, "LoS": 13})
+        spur = tracks[tracks["arm"] == "LoS"]
+        np.testing.assert_allclose(map_xy(spur[-1]), [1.172161335, 2.071240664])
+        local = tracks[tracks["arm"] == "Local"]
+        self.assertAlmostEqual(distance_to_arm(local), 0.397092933, places=8)
+
+    def test_distance_includes_segment_interiors_and_repeated_knots(self):
+        line = np.array([(-1., 7.12), (-1., 7.12), (1., 7.12)],
+                        dtype=[("xx", float), ("yy", float)])
+        self.assertAlmostEqual(distance_to_arm(line), 1.)
 
 
 class Figure2Tests(unittest.TestCase):

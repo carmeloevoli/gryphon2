@@ -8,7 +8,7 @@
 namespace gryphon {
 namespace galaxy {
 
-class GalaxyXie2024 final : public Galaxy {
+class GalaxyXie2024 : public Galaxy {
  public:
   GalaxyXie2024(const core::Input& input);
 

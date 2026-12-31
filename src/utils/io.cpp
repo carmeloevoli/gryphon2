@@ -160,6 +160,7 @@ SpiralModel parseSpiralModelValue(const std::string& filename, size_t line_numbe
   if (normalized == "jelly") return SpiralModel::Jelly;
   if (normalized == "steiman2010" || normalized == "steiman") return SpiralModel::Steiman2010;
   if (normalized == "xie2024" || normalized == "xie") return SpiralModel::Xie2024;
+  if (normalized == "xiereidlocal") return SpiralModel::XieReidLocal;
   if (normalized == "faucher2006" || normalized == "faucher") return SpiralModel::Faucher2006;
   if (normalized == "vallee2008" || normalized == "vallee") return SpiralModel::Vallee2008;
   throwParseError(filename, line_number, "unknown spiral model '" + value + "'");

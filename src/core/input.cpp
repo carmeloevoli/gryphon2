@@ -33,6 +33,8 @@ const char* spiralModelToString(SpiralModel model) noexcept {
       return "Steiman2010";
     case SpiralModel::Xie2024:
       return "Xie2024";
+    case SpiralModel::XieReidLocal:
+      return "XieReidLocal";
     case SpiralModel::Faucher2006:
       return "Faucher2006";
     case SpiralModel::Vallee2008:

@@ -105,6 +105,7 @@ add_library(gryphon SHARED
     src/galaxy/galaxy.cpp
     src/galaxy/associations.cpp
     src/galaxy/Xie2024.cpp
+    src/galaxy/XieReidLocal.cpp
     src/galaxy/jelly.cpp
     src/galaxy/Steiman2010.cpp
     src/galaxy/uniform.cpp
@@ -130,6 +131,16 @@ add_library(gryphon SHARED
     "${git_revision_cpp}"
     )
     target_link_libraries(gryphon ${GRYPHON_EXTRA_LIBRARIES})
+
+# Embed the five maser tracks so sampling is independent of the working
+# directory and the library hash identifies the geometry too.
+set(ARM_TABLE "${CMAKE_CURRENT_SOURCE_DIR}/data/reid2019_local.csv")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ARM_TABLE}")
+file(STRINGS "${ARM_TABLE}" ARM_ROWS)
+list(REMOVE_AT ARM_ROWS 0)  # CSV header
+string(REPLACE ";" "},\n{" ARM_POINTS "${ARM_ROWS}")
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/reid2019_local.inc" CONTENT "{${ARM_POINTS}}\n")
+target_include_directories(gryphon PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 
 # make library
 #include_directories(include ${GRYPHON_INCLUDES})

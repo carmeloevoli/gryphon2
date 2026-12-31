@@ -69,7 +69,7 @@ def main() -> None:
             reference_params, reference_seeds, reference_energy = matched, seeds, energy
         elif matched != reference_params or seeds != reference_seeds or not np.array_equal(energy, reference_energy):
             raise ValueError("comparison requires matched parameters, seed ranges, and energy grids")
-        residual, slope = excursions(energy, flux)
+        residual, slope = excursions(energy, flux, search_range=(1e4, 1e5))
         all_sn = population[:, 1] + population[:, 2]
         result = {"seeds": seeds, "parameters": params,
                   "provenance": json.loads((directory / "benchmark_manifest.json").read_text()),

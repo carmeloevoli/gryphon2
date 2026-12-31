@@ -30,11 +30,10 @@ of supernovae per realization. There are nine scenarios:
 | --- | --- | --- |
 | A: identical sources | `halos_H2`, `halos_H4`, `halos_H8` | H = 2, 4, 8 kpc |
 | B: source variations | `variations_energy`, `variations_index` | 0.54 dex energy scatter; parent index width 0.30 conditioned on gamma > 2 |
-| D: rare accelerators | `low_rate` | 0.2 per century, energy per accelerator multiplied by ten |
-| E: associations | `associations_independent`, `associations_mixed`, `associations_clustered` | f_a = 0, 0.5, 1, with 100 progenitors per association |
+| C: rare accelerators | `low_rate` | 0.2 per century, energy per accelerator multiplied by ten |
+| D: associations | `associations_independent`, `associations_mixed`, `associations_clustered` | f_a = 0, 0.5, 1, with 100 progenitors per association |
 
-Subsection C fits the experimental data and needs no additional independent
-Monte Carlo ensemble. Figures in the model section are not rerun.
+Subsection E compares two search intervals on these same spectra. Figures in the model section are not rerun.
 
 All spectra use the current Xie distribution, D(1 TeV)/H = 0.42 kpc/Myr,
 delta = 0.36, no injection cutoff, normalization above 10 GeV, 100 Myr of

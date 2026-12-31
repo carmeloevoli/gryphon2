@@ -98,7 +98,7 @@ def main() -> None:
     energy, spectra = load_legacy(historical)
     values, results = {}, {}
     for model, _, _ in MODELS:
-        values[model] = excursions(energy, spectra[model])
+        values[model] = excursions(energy, spectra[model], search_range=(1e4, 1e5))
         results[model] = {}
         for key, data, band in zip(("residual", "slope_excursion"), values[model], THRESHOLDS):
             check_legacy(data, historical[key][model])

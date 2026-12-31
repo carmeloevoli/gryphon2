@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "gryphon.h"
+#include "gryphon/galaxy/XieReidLocal.h"
 #include "gtest/gtest.h"
 
 namespace gryphon {
@@ -34,7 +35,7 @@ void expectPhysicalEvents(const core::Events& events, double maxTime) {
 TEST(GalaxyFactory, CreatesSupportedModels) {
   for (const auto model :
        {SpiralModel::Uniform, SpiralModel::Jelly, SpiralModel::Steiman2010,
-        SpiralModel::Xie2024}) {
+        SpiralModel::Xie2024, SpiralModel::XieReidLocal}) {
     core::Input in = makeGalaxyTestInput(model);
     auto galaxyModel = galaxy::makeGalaxy(in);
     EXPECT_NE(galaxyModel, nullptr);
@@ -51,7 +52,7 @@ TEST(GalaxyFactory, RejectsUnsupportedModels) {
 TEST(GalaxyGeneration, SupportedModelsProducePhysicalEvents) {
   for (const auto model :
        {SpiralModel::Uniform, SpiralModel::Jelly, SpiralModel::Steiman2010,
-        SpiralModel::Xie2024}) {
+        SpiralModel::Xie2024, SpiralModel::XieReidLocal}) {
     core::Input in = makeGalaxyTestInput(model);
     RandomNumberGenerator rng(2026);
     auto galaxyModel = galaxy::makeGalaxy(in);
@@ -99,6 +100,54 @@ TEST(GalaxyGeneration, RegenerateWithSameSeedProducesSameSequence) {
     EXPECT_DOUBLE_EQ(secondEvents[i]->pos.getY(), positions[i].getY());
     EXPECT_DOUBLE_EQ(secondEvents[i]->pos.getZ(), positions[i].getZ());
   }
+}
+
+TEST(LocalMaserArms, PlacementAndTaper) {
+  using Arms = galaxy::GalaxyXieReidLocal;
+  EXPECT_DOUBLE_EQ(Arms::heliocentric(0., 8.12).getModule(), 0.);
+  // Endpoint of the Local Arm spur closest to the Sun in the released table.
+  auto p = Arms::heliocentric(2.071240664, 6.947838665);
+  EXPECT_NEAR(-p.x / cgs::kpc, 1.172161335, 1e-10);
+  EXPECT_NEAR(-p.y / cgs::kpc, 2.071240664, 1e-10);
+  EXPECT_DOUBLE_EQ(Arms::localWeight(0.), 1.);
+  EXPECT_DOUBLE_EQ(Arms::localWeight(2.5), 1.);
+  EXPECT_NEAR(Arms::localWeight(3.), .5, 1e-14);
+  EXPECT_DOUBLE_EQ(Arms::localWeight(3.5), 0.);
+  EXPECT_DOUBLE_EQ(Arms::localWeight(7.), 0.);
+  auto in = makeGalaxyTestInput(SpiralModel::XieReidLocal);
+  in.set_galaxyRadius(10. * cgs::kpc);
+  EXPECT_THROW(galaxy::makeGalaxy(in), std::invalid_argument);
+}
+
+TEST(LocalMaserArms, OnlyRedistributesLocalEvents) {
+  const auto base = galaxy::makeGalaxy(makeGalaxyTestInput(SpiralModel::Xie2024));
+  const auto variant = galaxy::makeGalaxy(makeGalaxyTestInput(SpiralModel::XieReidLocal));
+  size_t changed = 0, near = 0;
+  // Pair the initial Xie draw by resetting each random stream per trial.
+  RandomNumberGenerator a(0), b(0), c(0);
+  for (size_t seed = 0; seed < 10000; ++seed) {
+    a.reseed(seed);
+    b.reseed(seed);
+    c.reseed(seed);
+    const auto x = base->sample_position(a);
+    const auto y = variant->sample_position(b);
+    const auto repeat = variant->sample_position(c);
+    EXPECT_EQ(y.getDistanceTo(repeat), 0.);
+    EXPECT_EQ(x.z, y.z);
+    EXPECT_GE(y.getModule(), cgs::pc);
+    if (x.getDistanceTo(y) > 0.) {
+      ++changed;
+      EXPECT_LT(x.getR(), 3.5 * cgs::kpc);
+      EXPECT_LT(y.getR(), 3.5 * cgs::kpc);
+    }
+    if (x.getR() < 2.5 * cgs::kpc) {
+      ++near;
+      EXPECT_GT(x.getDistanceTo(y), 0.);
+    }
+  }
+  EXPECT_GT(near, 200u);
+  EXPECT_GT(changed, near);
+  EXPECT_LT(changed, 800u);
 }
 
 }  // namespace gryphon

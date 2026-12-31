@@ -13,9 +13,7 @@ unselected seeds, with three changes:
   previous 0.2553 decades.
 
 The index-scatter ensemble uses parent width **0.30**, conditioned on gamma>2.
-This agrees with the previous run metadata and Results/Appendix; the current
-manuscript's model-section value 0.15 is inconsistent and must be reconciled
-when the new results are incorporated.
+This is also the parent width in the 48-point paper calculation.
 
 ## Convergence and validation
 

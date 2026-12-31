@@ -15,7 +15,8 @@ enum class SpiralModel {
   Steiman2010,  // Steiman-Cameron et al., ApJ, 722, 1460–1473, 2010
   Xie2024,      // Xie et al., arXiv:2402.11428, 2024
   Faucher2006,  // Faucher-Giguere and Kaspi, ApJ, 643, 332–355, 2006
-  Vallee2008    // Vallee, AJ, 135, 1301-1310, 2008
+  Vallee2008,   // Vallee, AJ, 135, 1301-1310, 2008
+  XieReidLocal  // Xie background with local maser arms from Wang et al. (2026)
 };
 
 enum class TransportModel { PureDiffusion, DiffusionLosses };

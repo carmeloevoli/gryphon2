@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 from gryphon_plots.io import Table
-from plot_effective_sources import validate_table
+from plot_effective_sources import paired_quantiles, validate_table
 
 
 class EffectiveSourcesTests(unittest.TestCase):
@@ -28,6 +28,31 @@ class EffectiveSourcesTests(unittest.TestCase):
         table.values[:, 1] *= 1.01
         with self.assertRaisesRegex(ValueError, "original seed-0"):
             validate_table(table, original)
+
+    def test_validate_selected_nonzero_seed(self):
+        table, original = self.fixture()
+        table.meta["seed"] = "37"
+        self.assertEqual(validate_table(table, original, seed=37), 0.)
+        with self.assertRaisesRegex(ValueError, "seed 38"):
+            validate_table(table, original, seed=38)
+
+    def test_quantiles_use_paired_ratios(self):
+        curves = {"identical": np.array([[1.], [10.], [100.]]),
+                  "energy": np.array([[2.], [4.], [100.]])}
+        ratios, stats = paired_quantiles(curves)
+        np.testing.assert_array_equal(ratios["energy"][:, 0], [2., .4, 1.])
+        # Median of the paired ratios is 1, whereas the ratio of medians is .4.
+        self.assertEqual(stats["energy"]["paired_ratio_percentiles"]["50"], [1.])
+        self.assertAlmostEqual(stats["energy"]["paired_ratio_percentiles"]["5"][0], .46)
+        self.assertAlmostEqual(stats["energy"]["paired_ratio_percentiles"]["95"][0], 1.9)
+        for values in stats["identical"]["paired_ratio_percentiles"].values():
+            self.assertEqual(values, [1.])
+
+    def test_reject_unmatched_or_invalid_ensemble(self):
+        reference = np.ones((3, 2))
+        for values in (np.ones((2, 2)), np.full((3, 2), np.nan), np.full((3, 2), .5)):
+            with self.assertRaisesRegex(ValueError, "invalid or unmatched"):
+                paired_quantiles({"identical": reference, "energy": values})
 
     def test_reject_impossible_effective_count(self):
         for value in (.5, 4., np.nan):

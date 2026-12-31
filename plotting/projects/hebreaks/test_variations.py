@@ -46,8 +46,9 @@ class VariationTests(unittest.TestCase):
         centres, indices = running_indices(energy, flux)
         np.testing.assert_array_equal(centres, energy[2:-2])
         np.testing.assert_allclose(indices[0], 2.7-0.04*np.log(centres/1e3), atol=1e-12)
-        mask = (centres >= 1e4) & (centres <= 1e5)
-        np.testing.assert_allclose(np.ptp(indices[:, mask], axis=1), excursions(energy, flux)[1])
+        selected = (centres >= 10**3.5) & (centres <= 10**5.5)
+        self.assertEqual(selected.sum(), 32)
+        np.testing.assert_allclose(np.ptp(indices[:, selected], axis=1), excursions(energy, flux)[1])
 
     def test_continuous_index_limit_is_energy_normalized_and_truncated(self):
         energy = np.geomspace(1e3, 1e6, 9)
