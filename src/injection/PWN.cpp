@@ -17,7 +17,7 @@ constexpr double kKickWeight1 = 0.90;
 constexpr double kKickSigma1 = 160. * cgs::km / cgs::sec;
 constexpr double kKickSigma2 = 780. * cgs::km / cgs::sec;
 constexpr double kKickVelocityMax = 3000. * cgs::km / cgs::sec;
-constexpr double kSurfaceMagneticField = std::pow(10., 12.65) * cgs::gauss;
+const double kSurfaceMagneticField = std::pow(10., 12.65) * cgs::gauss;
 
 double pickInitialPeriod(double mean_period, double sigma_period, RandomNumberGenerator& rng) {
   if (sigma_period < 0.) {
